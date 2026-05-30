@@ -1,0 +1,20 @@
+{
+  "name": "telemetry-api-gateway",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "forwardPorts": [8081],
+  "portsAttributes": {
+    "8081": {
+      "label": "API (host :8081 → container :8080)"
+    }
+  },
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go"
+      ]
+    }
+  }
+}

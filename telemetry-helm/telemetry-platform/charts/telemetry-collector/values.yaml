@@ -1,0 +1,41 @@
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 1
+image:
+  repository: REPLACE_WITH_IMAGE_REPO/telemetry-collector
+  tag: REPLACE_WITH_IMAGE_TAG
+imagePullPolicy: ""
+# Consumer group scales horizontally; exercise max 10 collector pods.
+scaling:
+  maxReplicas: 10
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+service:
+  port: 9002
+env:
+  queueBackend: grpc
+  mqTopic: gpu-telemetry
+  mqGroup: telemetry-collector
+  dbName: telemetry
+  dbUser: ""
+  dbPasswordSecretName: ""
+  dbPasswordSecretKey: postgres-password
+waitFor:
+  db:
+    host: ""
+    port: 5432
+  mq:
+    host: ""
+    port: 50051
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  averageCPUUtilization: 70
+  # Backward-compatible alias; prefer averageCPUUtilization.
+  targetCPUUtilizationPercentage: 70

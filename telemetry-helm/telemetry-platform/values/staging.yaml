@@ -1,0 +1,121 @@
+# Staging environment Helm values
+# Used for pre-production testing with more realistic resources and HA setup
+
+global:
+  imagePullPolicy: Always
+  db:
+    user: telemetry
+    password: CHANGE_ME_IN_PRODUCTION
+    database: telemetry
+    host: "db"
+    port: 5432
+
+# --- telemetry-db (PostgreSQL) ---
+telemetry-db:
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: 16-alpine
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: "standard"
+  service:
+    headlessPort: 5432
+    clusterPort: 5432
+
+# --- telemetry-message-queue ---
+telemetry-message-queue:
+  replicaCount: 2  # HA setup for staging
+  image:
+    repository: telemetry-message-queue
+    tag: latest
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  service:
+    grpcPort: 50051
+    metricsPort: 9090
+  wal:
+    size: 5Gi
+    storageClass: "standard"
+  broker:
+    partitions: 6
+    retentionHours: 48
+    fetchBatchSize: 256
+
+# --- telemetry-collector ---
+telemetry-collector:
+  replicaCount: 2  # Scale out for staging
+  image:
+    repository: telemetry-collector
+    tag: latest
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    averageCPUUtilization: 70
+
+# --- telemetry-streamer ---
+telemetry-streamer:
+  replicaCount: 2
+  image:
+    repository: telemetry-streamer
+    tag: latest
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  csv:
+    pvc:
+      enabled: true
+      size: 25Gi
+      storageClass: "standard"
+      readOnly: false
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+
+# --- telemetry-api-gateway ---
+telemetry-api-gateway:
+  replicaCount: 2  # HA for staging
+  image:
+    repository: telemetry-api-gateway
+    tag: latest
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  service:
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    host: telemetry-staging.example.com
+    path: /
+    pathType: Prefix

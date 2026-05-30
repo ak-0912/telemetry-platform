@@ -1,0 +1,19 @@
+{{- if .Values.csv.pvc.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "telemetry-streamer.pvcName" . }}
+  labels:
+    {{- include "telemetry-streamer.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- range .Values.csv.pvc.accessModes }}
+    - {{ . | quote }}
+    {{- end }}
+  {{- if .Values.csv.pvc.storageClass }}
+  storageClassName: {{ .Values.csv.pvc.storageClass | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.csv.pvc.size | quote }}
+{{- end }}

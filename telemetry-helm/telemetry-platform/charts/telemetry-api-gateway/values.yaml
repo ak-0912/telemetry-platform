@@ -1,0 +1,39 @@
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 1
+image:
+  repository: REPLACE_WITH_IMAGE_REPO/telemetry-api-gateway
+  tag: REPLACE_WITH_IMAGE_TAG
+imagePullPolicy: ""
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+service:
+  port: 8080
+ingress:
+  enabled: false
+  className: nginx
+  host: telemetry.local
+  path: /
+  pathType: Prefix
+probes:
+  livenessPath: /health/live
+  readinessPath: /health/ready
+# TCP wait before app starts (DB must accept connections first).
+waitFor:
+  db:
+    enabled: true
+    host: ""
+    port: 5432
+env:
+  dbHost: ""
+  dbPort: 5432
+  dbName: telemetry
+  dbUser: ""
+  # If set, DB password is loaded from this Secret key (same namespace).
+  dbPasswordSecretName: ""
+  dbPasswordSecretKey: postgres-password

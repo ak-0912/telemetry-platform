@@ -1,0 +1,166 @@
+# Production environment Helm values
+# High availability, resource limits, security, and monitoring
+
+global:
+  imagePullPolicy: Always
+  db:
+    user: telemetry-prod
+    password: USE_SEALED_SECRETS_OR_EXTERNAL_SECRETS
+    database: telemetry
+    host: "db"
+    port: 5432
+    # Use pre-created secret for production credentials
+    existingSecret: "telemetry-db-credentials"
+
+# --- telemetry-db (PostgreSQL StatefulSet) ---
+telemetry-db:
+  replicaCount: 1  # Use managed database service in real prod (e.g., AWS RDS, Cloud SQL)
+  image:
+    repository: postgres
+    tag: 16-alpine
+  resources:
+    requests:
+      cpu: 2
+      memory: 4Gi
+    limits:
+      cpu: "4"
+      memory: 8Gi
+  persistence:
+    enabled: true
+    size: 100Gi
+    storageClass: "ssd-fast"  # Use SSD storage in production
+  service:
+    headlessPort: 5432
+    clusterPort: 5432
+  # Backup and recovery configuration
+  backup:
+    enabled: true
+    schedule: "0 2 * * *"  # Daily at 2 AM
+
+# --- telemetry-message-queue ---
+telemetry-message-queue:
+  replicaCount: 3  # Full HA: odd number for quorum
+  image:
+    repository: telemetry-message-queue
+    tag: latest
+  imagePullPolicy: Always
+  resources:
+    requests:
+      cpu: 1
+      memory: 2Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi
+  service:
+    grpcPort: 50051
+    metricsPort: 9090
+  wal:
+    size: 50Gi
+    storageClass: "ssd-fast"
+  broker:
+    partitions: 12
+    retentionHours: 168  # One week
+    fetchBatchSize: 512
+
+# --- telemetry-collector ---
+telemetry-collector:
+  replicaCount: 3
+  image:
+    repository: telemetry-collector
+    tag: latest
+  imagePullPolicy: Always
+  resources:
+    requests:
+      cpu: 1
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 50
+    averageCPUUtilization: 70
+    averageMemoryUtilization: 80
+  # Pod disruption budget for high availability
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 2
+
+# --- telemetry-streamer ---
+telemetry-streamer:
+  replicaCount: 3
+  image:
+    repository: telemetry-streamer
+    tag: latest
+  imagePullPolicy: Always
+  resources:
+    requests:
+      cpu: 1
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
+  csv:
+    pvc:
+      enabled: true
+      size: 100Gi
+      storageClass: "ssd-fast"
+      readOnly: false
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    averageCPUUtilization: 70
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 2
+
+# --- telemetry-api-gateway ---
+telemetry-api-gateway:
+  replicaCount: 3  # Full HA
+  image:
+    repository: telemetry-api-gateway
+    tag: latest
+  imagePullPolicy: Always
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 1Gi
+  service:
+    port: 8080
+    type: LoadBalancer  # Use LoadBalancer for production
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      nginx.ingress.kubernetes.io/rate-limit: "100"
+    host: telemetry.example.com
+    path: /
+    pathType: Prefix
+    tls:
+      enabled: true
+      secretName: telemetry-tls
+  # Health checks tuned for production
+  probes:
+    livenessProbe:
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readinessProbe:
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      timeoutSeconds: 3
+      failureThreshold: 2
+
+# Security policies
+podSecurityPolicy:
+  enabled: true
+
+networkPolicy:
+  enabled: true

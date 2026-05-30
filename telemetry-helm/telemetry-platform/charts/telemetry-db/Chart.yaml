@@ -1,0 +1,5 @@
+apiVersion: v2
+name: telemetry-db
+description: PostgreSQL StatefulSet with headless and ClusterIP services.
+type: application
+version: 0.1.0

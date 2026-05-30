@@ -1,0 +1,31 @@
+# kind cluster config for local telemetry-platform testing.
+#
+# Create cluster:
+#   kind create cluster --config kind-config.yml --name telemetry
+#
+# Install ingress-nginx for Kind (once cluster is up):
+#   kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+#
+# Map Ingress host (matches values/dev.yaml): add to /etc/hosts
+#   127.0.0.1 telemetry.local
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: telemetry
+nodes:
+  # Single control-plane node is enough for dev (PVCs use default local-path provisioner).
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # Forward host → ingress controller so http://telemetry.local works.
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP

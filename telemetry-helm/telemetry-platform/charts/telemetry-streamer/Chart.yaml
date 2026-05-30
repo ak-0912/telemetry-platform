@@ -1,0 +1,5 @@
+apiVersion: v2
+name: telemetry-streamer
+description: Streamer with CSV ConfigMap mount, MQ wait initContainer, optional HPA.
+type: application
+version: 0.1.0

@@ -1,0 +1,28 @@
+{{- if and .Values.serviceAccount.create .Values.sharding.discoverTotalFromStatefulSet }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "telemetry-streamer.fullname" . }}
+  labels:
+    {{- include "telemetry-streamer.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    resourceNames: ["{{ include "telemetry-streamer.fullname" . }}"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "telemetry-streamer.fullname" . }}
+  labels:
+    {{- include "telemetry-streamer.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "telemetry-streamer.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "telemetry-streamer.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

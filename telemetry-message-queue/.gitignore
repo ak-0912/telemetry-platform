@@ -1,0 +1,8 @@
+/bin/
+.cache/
+/data/
+.mq-server.pid
+coverage.out
+*.wal
+*.tmp
+.DS_Store

@@ -1,0 +1,24 @@
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 1
+image:
+  repository: REPLACE_WITH_IMAGE_REPO/telemetry-message-queue
+  tag: REPLACE_WITH_IMAGE_TAG
+imagePullPolicy: ""
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+service:
+  grpcPort: 50051
+  metricsPort: 9090
+wal:
+  size: 2Gi
+  storageClass: ""
+broker:
+  partitions: 3
+  retentionHours: 24
+  fetchBatchSize: 128

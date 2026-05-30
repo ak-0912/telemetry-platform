@@ -1,0 +1,20 @@
+# Binaries
+**/bin/
+**/out/
+# Go
+**/.cache/
+**/.gopath/
+**/coverage.out
+# Local / secrets
+**/.env
+**/.env.*
+**/values/local-secrets.yaml
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+# MQ / local data
+**/data/
+telemetry-message-queue/data/
+# Helm packaging
+**/charts/*.tgz

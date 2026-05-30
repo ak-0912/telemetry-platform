@@ -1,0 +1,26 @@
+{{- if .Values.autoscaling.enabled }}
+{{- $max := include "telemetry-collector.maxReplicas" . | int }}
+{{- if gt (int .Values.autoscaling.maxReplicas) $max }}
+{{- fail (printf "telemetry-collector autoscaling.maxReplicas=%v exceeds exercise max=%v" .Values.autoscaling.maxReplicas $max) }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "telemetry-collector.fullname" . }}
+  labels:
+    {{- include "telemetry-collector.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "telemetry-collector.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ default .Values.autoscaling.targetCPUUtilizationPercentage .Values.autoscaling.averageCPUUtilization }}
+{{- end }}

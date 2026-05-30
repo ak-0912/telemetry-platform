@@ -1,0 +1,5 @@
+apiVersion: v2
+name: telemetry-message-queue
+description: gRPC broker with WAL PVC and ConfigMap-driven settings.
+type: application
+version: 0.1.0

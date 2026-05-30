@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "telemetry-message-queue.fullname" . }}
+  labels:
+    {{- include "telemetry-message-queue.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "telemetry-message-queue.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: grpc
+      port: {{ .Values.service.grpcPort }}
+      targetPort: grpc
+    - name: metrics
+      port: {{ .Values.service.metricsPort }}
+      targetPort: metrics

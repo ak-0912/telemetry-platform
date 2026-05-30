@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "telemetry-message-queue.fullname" . }}
+  labels:
+    {{- include "telemetry-message-queue.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "telemetry-message-queue.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "telemetry-message-queue.selectorLabels" . | nindent 8 }}
+    spec:
+      securityContext:
+        fsGroup: 65532
+      containers:
+        - name: broker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ include "telemetry-message-queue.imagePullPolicy" . }}
+          env:
+            - name: MQ_DATA_DIR
+              value: /var/lib/telemetry-mq
+          ports:
+            - name: grpc
+              containerPort: {{ .Values.service.grpcPort }}
+            - name: metrics
+              containerPort: {{ .Values.service.metricsPort }}
+          volumeMounts:
+            - name: wal
+              mountPath: /var/lib/telemetry-mq
+            - name: config
+              mountPath: /etc/telemetry-mq
+              readOnly: true
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          livenessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: wal
+          persistentVolumeClaim:
+            claimName: {{ include "telemetry-message-queue.fullname" . }}-wal
+        - name: config
+          configMap:
+            name: {{ include "telemetry-message-queue.fullname" . }}-config

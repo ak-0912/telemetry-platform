@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package telemetry.v1;
+
+option go_package = "github.com/cisco-interview/telemetry/proto/telemetry/v1;telemetryv1";
+
+// TelemetryMessage represents a single telemetry data point from the platform.
+message TelemetryMessage {
+  string metric_name = 1;           // e.g., "gpu_temperature", "gpu_memory_usage"
+  string gpu_id = 2;                // GPU identifier on the host
+  string device = 3;                // Device path or descriptor
+  string uuid = 4;                  // Unique identifier for the metric
+  string model_name = 5;            // GPU model name
+  string host_name = 6;             // Hostname where metric was collected
+  double value = 7;                 // Metric value
+  string labels_raw = 8;            // Additional labels as raw string
+  int64 processed_at_unix_nano = 9; // When the metric was processed (nanoseconds since epoch)
+}

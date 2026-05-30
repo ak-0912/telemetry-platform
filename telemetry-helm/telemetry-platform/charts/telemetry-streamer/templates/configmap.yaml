@@ -1,0 +1,13 @@
+{{- if and (not .Values.csv.pvc.enabled) (not .Values.csv.existingConfigMap) (not (empty .Values.csv.data)) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "telemetry-streamer.fullname" . }}-csv
+  labels:
+    {{- include "telemetry-streamer.labels" . | nindent 4 }}
+data:
+  {{- range $k, $v := .Values.csv.data }}
+  {{ $k }}: |
+{{ $v | nindent 4 }}
+  {{- end }}
+{{- end }}

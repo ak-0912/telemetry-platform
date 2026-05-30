@@ -1,0 +1,192 @@
+# Global defaults passed to subcharts (see each chart for usage).
+global:
+  imagePullPolicy: IfNotPresent
+  db:
+    # App-facing credentials; override at install with real secrets (not committed).
+    user: telemetry
+    password: telemetry
+    database: telemetry
+    # If set, chart does NOT render DB credentials Secret; Postgres + API gateway read this Secret instead.
+    # Create it first, e.g. kubectl create secret generic my-db-creds -n telemetry \
+    #   --from-literal=postgres-user=... --from-literal=postgres-password=... --from-literal=postgres-database=...
+    existingSecret: ""
+    # Empty = in-cluster Service name (<release>-telemetry-db). Set only for external DB.
+    host: ""
+    port: 5432
+  messageQueue:
+    # Empty = in-cluster Service name (<release>-telemetry-message-queue).
+    host: ""
+    port: 50051
+    metricsPort: 9090
+
+# --- telemetry-db (PostgreSQL StatefulSet) ---
+telemetry-db:
+  replicaCount: 1
+  image:
+    repository: telemetry-db
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: ""
+  service:
+    headlessPort: 5432
+    clusterPort: 5432
+  # Optional: same as global.db.existingSecret; pre-created Secret name for Postgres env.
+  auth:
+    existingSecret: ""
+  # Schema comes from telemetry-db image (docker-entrypoint-initdb.d). Disable placeholder ConfigMap SQL.
+  initSql:
+    enabled: false
+
+# --- telemetry-message-queue (gRPC broker) ---
+telemetry-message-queue:
+  replicaCount: 1
+  image:
+    repository: telemetry-message-queue
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  service:
+    grpcPort: 50051
+    metricsPort: 9090
+  wal:
+    size: 2Gi
+    storageClass: ""
+  broker:
+    partitions: 3
+    retentionHours: 24
+    fetchBatchSize: 128
+
+# --- telemetry-collector ---
+telemetry-collector:
+  replicaCount: 1
+  image:
+    repository: telemetry-collector
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  service:
+    port: 9002
+  waitFor:
+    db:
+      host: ""
+      port: 5432
+    mq:
+      host: ""
+      port: 50051
+  scaling:
+    maxReplicas: 10
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 10
+    averageCPUUtilization: 70
+    # Backward-compatible alias; prefer averageCPUUtilization.
+    targetCPUUtilizationPercentage: 70
+
+# --- telemetry-streamer ---
+telemetry-streamer:
+  replicaCount: 1
+  image:
+    repository: telemetry-streamer
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  service:
+    port: 9001
+  csv:
+    # CSV only inside image: keep existingConfigMap/data empty, pvc disabled, embedded.envOnly on.
+    existingConfigMap: ""
+    mountPath: /data/csv
+    fileName: dcgm_metrics_20250718_134233.csv
+    data: {}
+    pvc:
+      enabled: false
+      size: 20Gi
+      storageClass: ""
+      accessModes:
+        - ReadWriteOnce
+      readOnly: true
+    initCopy:
+      enabled: false
+      sourcePath: /opt/telemetry/dcgm_metrics_20250718_134233.csv
+      skipIfDestinationExists: false
+    embedded:
+      envOnly:
+        enabled: true
+        envVarName: TELEMETRY_CSV_PATH
+        path: /opt/telemetry/dcgm_metrics_20250718_134233.csv
+  waitFor:
+    mq:
+      host: ""
+      port: 50051
+  sharding:
+    enabled: true
+    discoverTotalFromStatefulSet: true
+    maxReplicas: 10
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+# --- telemetry-api-gateway ---
+telemetry-api-gateway:
+  replicaCount: 1
+  image:
+    repository: telemetry-api-gateway
+    tag: latest
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  service:
+    port: 8080
+  ingress:
+    enabled: false
+    className: nginx
+    host: telemetry.local
+    path: /
+    pathType: Prefix
+  probes:
+    livenessPath: /health/live
+    readinessPath: /health/ready
+  waitFor:
+    db:
+      enabled: true
+      host: ""
+      port: 5432
+  env:
+    dbHost: ""
+    dbPort: 5432
+    dbName: telemetry
+    dbUser: ""
+    dbPasswordSecretName: ""
+    # Must match telemetry-db credentials Secret key (postgres-password).
+    dbPasswordSecretKey: postgres-password

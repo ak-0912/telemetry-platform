@@ -1,0 +1,17 @@
+{
+  "name": "telemetry-db",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspaces/telemetry-db",
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "DATABASE_URL": "postgres://telemetry:telemetry@db:5432/telemetry?sslmode=disable"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}

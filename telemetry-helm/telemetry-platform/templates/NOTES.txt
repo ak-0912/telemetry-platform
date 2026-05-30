@@ -1,0 +1,8 @@
+Telemetry platform release {{ .Release.Name }} installed in namespace {{ .Release.Namespace }}.
+
+Core services:
+  PostgreSQL: {{ .Release.Name }}-telemetry-db
+  Message queue (gRPC): {{ .Release.Name }}-telemetry-message-queue:50051
+  API gateway: {{ .Release.Name }}-telemetry-api-gateway
+
+See README.md for CSV ConfigMap, image overrides, and Ingress host settings.

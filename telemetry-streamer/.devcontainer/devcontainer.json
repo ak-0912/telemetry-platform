@@ -1,0 +1,22 @@
+{
+  "name": "Telemetry Streamer Dev Container",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "telemetry-streamer",
+  "workspaceFolder": "/workspace",
+  "containerEnv": {
+    "QUEUE_BACKEND": "grpc",
+    "MQ_GRPC_ADDR": "host.docker.internal:50051",
+    "MQ_TOPIC": "gpu-telemetry",
+    "MQ_GROUP": "telemetry-collector"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "ms-azuretools.vscode-docker"
+      ]
+    }
+  },
+  "remoteUser": "root",
+  "postCreateCommand": "go mod tidy"
+}

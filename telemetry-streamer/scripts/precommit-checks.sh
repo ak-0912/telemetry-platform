@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+
+set -eu
+
+echo "Running pre-commit checks..."
+go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+go test ./...
+echo "Pre-commit checks passed."

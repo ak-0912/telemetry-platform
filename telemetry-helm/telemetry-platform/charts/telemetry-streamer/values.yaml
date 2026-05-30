@@ -1,0 +1,63 @@
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 1
+image:
+  repository: REPLACE_WITH_IMAGE_REPO/telemetry-streamer
+  tag: REPLACE_WITH_IMAGE_TAG
+imagePullPolicy: ""
+serviceAccount:
+  create: true
+  name: ""
+# CSV sharding for horizontal scale (exercise max 10 streamer pods).
+sharding:
+  enabled: true
+  discoverTotalFromStatefulSet: true
+  maxReplicas: 10
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+service:
+  port: 9001
+env:
+  queueBackend: grpc
+  mqTopic: gpu-telemetry
+csv:
+  existingConfigMap: ""
+  mountPath: /data/csv
+  # Target filename on volume (PVC) or ConfigMap key name.
+  fileName: dcgm_metrics_20250718_134233.csv
+  data: {}
+  # Large CSV: RWO PVC + initContainer copies from path inside your image (no ConfigMap).
+  pvc:
+    enabled: false
+    size: 20Gi
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    # Main container mounts PVC read-only if true.
+    readOnly: true
+  initCopy:
+    enabled: false
+    # Path baked into the streamer image (same image as main container).
+    sourcePath: /opt/telemetry/dcgm_metrics_20250718_134233.csv
+    # Skip cp if file already exists and is non-empty (faster restarts; clear PVC to refresh).
+    skipIfDestinationExists: false
+  # CSV path inside image only (no ConfigMap/PVC). App should read envVarName.
+  embedded:
+    envOnly:
+      enabled: true
+      envVarName: CSV_PATH
+      path: /app/dcgm_metrics_20250718_134233.csv
+waitFor:
+  mq:
+    host: ""
+    port: 50051
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70

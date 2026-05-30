@@ -1,0 +1,5 @@
+apiVersion: v2
+name: telemetry-collector
+description: Telemetry collector with DB/MQ wait initContainers and optional HPA.
+type: application
+version: 0.1.0

@@ -1,0 +1,12 @@
+version: v1
+managed:
+  enabled: true
+  go_package_prefix:
+    default: github.com/cisco-interview/telemetry/proto
+plugins:
+  - plugin: go
+    out: ../pkg/generated/proto
+    opt: paths=source_relative
+  - plugin: go-grpc
+    out: ../pkg/generated/proto
+    opt: paths=source_relative

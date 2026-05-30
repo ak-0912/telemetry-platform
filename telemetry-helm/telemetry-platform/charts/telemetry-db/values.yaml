@@ -1,0 +1,36 @@
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 1
+image:
+  repository: telemetry-db
+  tag: latest
+imagePullPolicy: ""
+# Used when chart renders templates/secret.yaml (no existingSecret below).
+# For umbrella installs prefer global.db.* in parent values.yaml.
+auth:
+  existingSecret: ""
+  secretKeys:
+    userKey: postgres-user
+    passwordKey: postgres-password
+    databaseKey: postgres-database
+  username: telemetry
+  password: telemetry
+  database: telemetry
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+persistence:
+  enabled: true
+  size: 8Gi
+  storageClass: ""
+service:
+  headlessPort: 5432
+  clusterPort: 5432
+# Init SQL ConfigMap → /docker-entrypoint-initdb.d (first empty PG data dir only).
+# Set enabled: false if schema is applied only by migrations / external Job.
+initSql:
+  enabled: true

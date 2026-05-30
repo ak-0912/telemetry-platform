@@ -1,0 +1,21 @@
+apiVersion: v2
+name: telemetry-platform
+description: Umbrella chart deploying telemetry-db, message queue, collector, streamer, and API gateway.
+type: application
+version: 0.1.0
+dependencies:
+  - name: telemetry-db
+    version: 0.1.0
+    repository: file://charts/telemetry-db
+  - name: telemetry-message-queue
+    version: 0.1.0
+    repository: file://charts/telemetry-message-queue
+  - name: telemetry-collector
+    version: 0.1.0
+    repository: file://charts/telemetry-collector
+  - name: telemetry-streamer
+    version: 0.1.0
+    repository: file://charts/telemetry-streamer
+  - name: telemetry-api-gateway
+    version: 0.1.0
+    repository: file://charts/telemetry-api-gateway

@@ -1,0 +1,16 @@
+# Local / kind: image-only CSV for streamer (no ConfigMap/PVC).
+global:
+  imagePullPolicy: IfNotPresent
+
+telemetry-streamer:
+  csv:
+    existingConfigMap: ""
+    embedded:
+      envOnly:
+        enabled: true
+        path: /opt/telemetry/dcgm_metrics_20250718_134233.csv
+
+telemetry-api-gateway:
+  ingress:
+    enabled: true
+    host: telemetry.local
