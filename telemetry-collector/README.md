@@ -34,24 +34,20 @@ Telemetry Collector consumes telemetry from the custom queue and persists it. Th
 
 **Note**: This service is part of the telemetry platform monorepo. Use the umbrella Helm chart for deployment.
 
-Deploy with the umbrella chart under [`helm/telemetry-platform`](../../telemetry-helm/telemetry-platform):
+Deploy with the umbrella chart under [`telemetry-helm/telemetry-platform`](../../telemetry-helm/telemetry-platform):
 
 ```bash
 # From monorepo root
-helm upgrade --install telemetry-platform helm/telemetry-platform \
+make helm-upgrade
+# or:
+helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform \
   --namespace telemetry --create-namespace \
-  --values helm/telemetry-platform/values/dev.yaml
-```
-
-Or use the Makefile for simplified deployment:
-
-```bash
-make helm-install ENVIRONMENT=dev
+  -f telemetry-helm/telemetry-platform/values/dev.yaml \
+  --set global.db.password=telemetry
 ```
 
 For full Kubernetes deployment details, see the [umbrella chart README](../../telemetry-helm/telemetry-platform/README.md).
 
 ## Protobuf
 
-- Proto schema lives in `api/telemetry/v1/telemetry.proto`.
-- `buf.gen.yaml` and `buf.yaml` are included for protobuf generation.
+- Proto schema: shared monorepo contract at [`proto/telemetry/v1/telemetry.proto`](../../proto/telemetry/v1/telemetry.proto) and [`proto/mq/v1/message_queue.proto`](../../proto/mq/v1/message_queue.proto). Regenerate with `make proto` from repo root.

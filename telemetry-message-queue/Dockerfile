@@ -1,6 +1,5 @@
 # Telemetry message queue — multi-stage build (mq-server only).
-# Build:  docker build -t telemetry-message-queue:latest .
-# Run:    docker run --rm -p 50051:50051 -p 8080:8080 -v mqdata:/data/mq telemetry-message-queue:latest
+# Build from repo root: docker build -f telemetry-message-queue/Dockerfile -t telemetry-message-queue:latest .
 
 FROM golang:1.25-alpine AS builder
 
@@ -8,20 +7,18 @@ RUN apk add --no-cache ca-certificates
 
 WORKDIR /src
 
-# Dependencies first for layer cache.
-COPY go.mod go.sum ./
+COPY proto/ ./proto/
+COPY telemetry-message-queue/go.mod telemetry-message-queue/go.sum ./telemetry-message-queue/
+WORKDIR /src/telemetry-message-queue
 RUN go mod download
 
-COPY . .
+COPY telemetry-message-queue/ .
 
-# Static binary, no CGO (matches distroless/static runtime).
-# GOARCH follows the builder image (use docker buildx for other platforms).
 RUN CGO_ENABLED=0 GOOS=linux \
     go build -trimpath -ldflags="-s -w" -o /out/mq-server ./cmd/server
 
 FROM gcr.io/distroless/static:nonroot
 
-# Default data dir (override with -e MQ_DATA_DIR=... or Helm env).
 ENV MQ_DATA_DIR=/data/mq \
     MQ_GRPC_PORT=50051 \
     MQ_HTTP_PORT=8080

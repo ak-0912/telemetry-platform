@@ -31,7 +31,7 @@ test-coverage:
 	}'
 
 proto:
-	go run github.com/bufbuild/buf/cmd/buf@$(BUF_VERSION) generate
+	@echo "Run from repo root: make proto"
 
 # Optional ARGS: -addr host:port -csv path -topic name (see README)
 run:

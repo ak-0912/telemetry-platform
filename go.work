@@ -1,0 +1,9 @@
+go 1.25.6
+
+use (
+	./proto
+	./telemetry-api-gateway
+	./telemetry-collector
+	./telemetry-message-queue
+	./telemetry-streamer
+)

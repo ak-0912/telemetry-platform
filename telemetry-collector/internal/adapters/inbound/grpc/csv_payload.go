@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	pb "telemetry-collector/api/telemetry/v1"
+	pb "github.com/cisco-interview/telemetry/proto/telemetry/v1"
 )
 
 // parseTelemetryPayload tries JSON (object or one-element array), Prometheus text, protobuf

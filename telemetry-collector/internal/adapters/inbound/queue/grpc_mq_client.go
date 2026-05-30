@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	mqv1 "telemetry-collector/api/mq/v1"
+	mqv1 "github.com/cisco-interview/telemetry/proto/mq/v1"
 	"telemetry-collector/internal/infrastructure/config"
 
 	"google.golang.org/grpc"

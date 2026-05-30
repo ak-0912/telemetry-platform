@@ -15,7 +15,7 @@ DB_PASSWORD    ?= telemetry
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build check test test-coverage vet lint \
+.PHONY: help proto build check test test-coverage vet lint \
         docker-build kind-load helm-upgrade helm-uninstall \
         db-up db-down db-apply run-local stop-local
 
@@ -25,6 +25,11 @@ help: ## Show targets
 	@echo "Go services: $(GO_SERVICES)"
 	@echo "Helm chart:  $(HELM_CHART)"
 	@echo "Helm values: $(HELM_VALUES)"
+
+# --- Protobuf (shared contract) ---
+
+proto: ## Generate Go code from root proto/ (buf)
+	cd $(ROOT)/proto && go run github.com/bufbuild/buf/cmd/buf@v1.50.0 generate
 
 # --- Build & quality (all Go services) ---
 
@@ -57,7 +62,7 @@ test-coverage: ## Coverage gate (70%+) for all Go services
 docker-build: ## Build all service Docker images (tags match Helm defaults)
 	@$(foreach svc,$(IMAGE_SERVICES),\
 		echo "==> docker build $(svc):$(IMAGE_TAG)" && \
-		docker build -t $(svc):$(IMAGE_TAG) $(ROOT)/$(svc) || exit 1;)
+		docker build -f $(ROOT)/$(svc)/Dockerfile -t $(svc):$(IMAGE_TAG) $(ROOT) || exit 1;)
 
 kind-load: ## Load locally built images into a kind cluster
 	@$(foreach svc,$(IMAGE_SERVICES),\

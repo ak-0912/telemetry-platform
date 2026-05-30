@@ -10,7 +10,7 @@ A single `helm install` applies **all** manifests in one revision; Kubernetes do
 2. **telemetry-message-queue** — Broker Deployment becomes Ready when probes pass; **gRPC is reachable** when pods are Ready and the ClusterIP Service fronts port `50051` (collector/streamer initContainers wait on that TCP port).
 3. **telemetry-api-gateway** — Waits for PostgreSQL via initContainer (`telemetry-api-gateway.waitFor.db`, default on), then serves HTTP with DB env wired from the DB credentials Secret.
 4. **telemetry-collector** — initContainers wait for **DB** and **MQ** before the app container starts.
-5. **telemetry-streamer** — initContainer waits for **MQ**. Default values use a CSV **inside the streamer image** (`telemetry-streamer.csv.embedded.envOnly` sets `TELEMETRY_CSV_PATH`). If you use a **ConfigMap** or **PVC** instead, create resources / align values before install.
+5. **telemetry-streamer** — initContainer waits for **MQ**. Runs as a **StatefulSet** with CSV sharding (`SHARD_INDEX` / `SHARD_TOTAL`). Default values use a CSV **inside the streamer image** (`telemetry-streamer.csv.embedded.envOnly` sets `TELEMETRY_CSV_PATH`). If you use a **ConfigMap** or **PVC** instead, create resources / align values before install.
 
 For GitOps tools that support explicit waves (e.g. Argo CD sync waves), you can mirror this sequence with annotations; plain Helm users rely on the waits above.
 
@@ -131,6 +131,34 @@ Use `global.imagePullPolicy` (or per-chart `imagePullPolicy` where defined) for 
 - **ConfigMap** — fine for small files (`telemetry-streamer.csv.existingConfigMap` or inline `csv.data`). Kubernetes limits ConfigMap size (~1 MiB).
 - **PVC + initContainer** — for **large CSV shipped inside the streamer image**: enable `telemetry-streamer.csv.pvc.enabled` and `telemetry-streamer.csv.initCopy.enabled`, set `initCopy.sourcePath` to the path **inside your image**, and align `csv.fileName` / `csv.mountPath` with where the app reads the file. An initContainer (same image as the app) copies `sourcePath` → `$mountPath/$fileName` on the PVC after `wait-for-mq`. Clear the PVC or set `initCopy.skipIfDestinationExists: false` to force a fresh copy.
 - **Image only** — set `csv.pvc.enabled: false`, leave ConfigMap unset, and use `telemetry-streamer.csv.embedded.envOnly` so the app reads `TELEMETRY_CSV_PATH` (or your env name) with no volume.
+
+## Verify install
+
+After `helm upgrade --install`, confirm the release and data path. Use namespace `telemetry` (or your install namespace).
+
+```bash
+helm status telemetry-platform -n telemetry
+kubectl get pods -n telemetry
+kubectl rollout status deployment/telemetry-platform-telemetry-api-gateway -n telemetry
+```
+
+Port-forward and hit the API:
+
+```bash
+kubectl port-forward svc/telemetry-platform-telemetry-api-gateway 8080:8080 -n telemetry
+curl -sv http://localhost:8080/health/ready   # expect HTTP 204
+curl -s http://localhost:8080/api/v1/gpus
+open http://localhost:8080/docs
+```
+
+Confirm ingest (wait ~30–60s after pods are Ready):
+
+```bash
+kubectl logs telemetry-platform-telemetry-streamer-0 -n telemetry --tail=5
+kubectl logs deployment/telemetry-platform-telemetry-collector -n telemetry --tail=5
+```
+
+Full checklist and troubleshooting: [QUICKSTART.md — Verify deployment](../../QUICKSTART.md#verify-deployment).
 
 ## Linting
 

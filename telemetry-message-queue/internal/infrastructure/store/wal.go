@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	mqv1 "github.com/cisco-interview/telemetry-message-queue/proto/mq/v1"
+	mqv1 "github.com/cisco-interview/telemetry/proto/mq/v1"
 	"google.golang.org/protobuf/proto"
 )
 

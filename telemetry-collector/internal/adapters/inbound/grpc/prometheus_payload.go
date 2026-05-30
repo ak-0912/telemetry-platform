@@ -13,7 +13,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	pb "telemetry-collector/api/telemetry/v1"
+	pb "github.com/cisco-interview/telemetry/proto/telemetry/v1"
 )
 
 // parsePrometheusSample parses one Prometheus/OpenMetrics text exposition sample line

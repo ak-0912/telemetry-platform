@@ -12,7 +12,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	mqv1 "telemetry-streamer/api/mq/v1"
+	mqv1 "github.com/cisco-interview/telemetry/proto/mq/v1"
 	"telemetry-streamer/internal/domain/telemetry"
 )
 

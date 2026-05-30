@@ -27,7 +27,7 @@ type Config struct {
 	ShardTotal         int           // Total number of streamer shards (for dataset partitioning). Env: SHARD_TOTAL. Default: 1.
 	ShardIndex         int           // This instance's shard index [0, ShardTotal). Env: SHARD_INDEX. Default: 0.
 
-	// MQ gRPC publish settings (see api/mq/v1/message_queue.proto).
+	// MQ gRPC publish settings (see proto/mq/v1/message_queue.proto).
 	MQTopic       string // Topic to publish messages to. Env: MQ_TOPIC. Default: "gpu-telemetry".
 	MQKeyStrategy string // Partitioning key strategy (static|gpu_id|metric_name|metric_gpu|uuid). Env: MQ_KEY_STRATEGY. Default: "gpu_id".
 	MQKeyStatic   string // Static key value used when MQKeyStrategy="static". Env: MQ_KEY_STATIC.

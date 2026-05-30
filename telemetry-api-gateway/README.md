@@ -35,21 +35,18 @@ Something else is already listening on the port in **`HTTP_ADDR`**. **`make run`
 
 **Note**: This service is part of the telemetry platform monorepo. Use the umbrella Helm chart for deployment.
 
-Deploy with the chart under [`helm/telemetry-platform`](../../telemetry-helm/telemetry-platform). The API Gateway is automatically configured as a subchart at [`charts/telemetry-api-gateway`](../../telemetry-helm/telemetry-platform/charts/telemetry-api-gateway).
+Deploy with the chart under [`telemetry-helm/telemetry-platform`](../../telemetry-helm/telemetry-platform). The API Gateway is automatically configured as a subchart at [`charts/telemetry-api-gateway`](../../telemetry-helm/telemetry-platform/charts/telemetry-api-gateway).
 
 ### Install (via umbrella chart)
 
 ```bash
 # From monorepo root
-helm upgrade --install telemetry-platform helm/telemetry-platform \
+make helm-upgrade
+# or:
+helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform \
   --namespace telemetry --create-namespace \
-  --values helm/telemetry-platform/values/dev.yaml
-```
-
-Or use the Makefile:
-
-```bash
-make helm-install ENVIRONMENT=dev
+  -f telemetry-helm/telemetry-platform/values/dev.yaml \
+  --set global.db.password=telemetry
 ```
 
 For details on configuration, see the [umbrella chart README](../../telemetry-helm/telemetry-platform/README.md).

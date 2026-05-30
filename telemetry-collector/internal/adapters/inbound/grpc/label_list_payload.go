@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	pb "telemetry-collector/api/telemetry/v1"
+	pb "github.com/cisco-interview/telemetry/proto/telemetry/v1"
 )
 
 // parseLabelListTelemetry parses DCGM / exporter lines like:

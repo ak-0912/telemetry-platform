@@ -2,7 +2,7 @@ package grpc
 
 import (
 	"testing"
-	pb "telemetry-collector/api/telemetry/v1"
+	pb "github.com/cisco-interview/telemetry/proto/telemetry/v1"
 )
 
 func TestToInput(t *testing.T) {

@@ -17,8 +17,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
-	telemetryv1 "telemetry-streamer/api"
-	mqv1 "telemetry-streamer/api/mq/v1"
+	telemetryv1 "github.com/cisco-interview/telemetry/proto/telemetry/v1"
+	mqv1 "github.com/cisco-interview/telemetry/proto/mq/v1"
 	"telemetry-streamer/internal/domain/telemetry"
 	"telemetry-streamer/internal/ports/outbound"
 )

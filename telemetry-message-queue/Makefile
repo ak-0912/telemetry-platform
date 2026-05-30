@@ -23,7 +23,7 @@ build: vet lint
 check: build
 
 proto:
-	go generate ./...
+	@echo "Run from repo root: make proto"
 
 generate: proto
 

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	telemetryv1 "telemetry-collector/api/telemetry/v1"
+	telemetryv1 "github.com/cisco-interview/telemetry/proto/telemetry/v1"
 	app "telemetry-collector/internal/application/telemetry"
 	domain "telemetry-collector/internal/domain/telemetry"
 	"telemetry-collector/internal/infrastructure/retry"

@@ -22,7 +22,7 @@ import (
 	grpcsvc "github.com/cisco-interview/telemetry-message-queue/internal/interface/grpc"
 	"github.com/cisco-interview/telemetry-message-queue/pkg/config"
 	"github.com/cisco-interview/telemetry-message-queue/pkg/metrics"
-	mqv1 "github.com/cisco-interview/telemetry-message-queue/proto/mq/v1"
+	mqv1 "github.com/cisco-interview/telemetry/proto/mq/v1"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"

@@ -1,23 +1,19 @@
 # syntax=docker/dockerfile:1
+# Build from repo root: docker build -f telemetry-collector/Dockerfile -t telemetry-collector:latest .
 
-# Pin Go minor version; bump if go.mod requires a newer toolchain.
 ARG GO_VERSION=1.25
 
-# -----------------------------------------------------------------------------
-# Stage 1: download modules (cached unless go.mod / go.sum change)
-# -----------------------------------------------------------------------------
 FROM golang:${GO_VERSION}-alpine AS deps
 WORKDIR /src
 
 RUN apk add --no-cache ca-certificates git
 
-COPY go.mod go.sum ./
+COPY proto/ ./proto/
+COPY telemetry-collector/go.mod telemetry-collector/go.sum ./telemetry-collector/
+WORKDIR /src/telemetry-collector
 ENV GOTOOLCHAIN=auto
 RUN go mod download
 
-# -----------------------------------------------------------------------------
-# Stage 2: build static binary
-# -----------------------------------------------------------------------------
 FROM golang:${GO_VERSION}-alpine AS builder
 WORKDIR /src
 
@@ -25,8 +21,9 @@ RUN apk add --no-cache ca-certificates git
 
 ENV GOTOOLCHAIN=auto
 COPY --from=deps /go/pkg/mod /go/pkg/mod
-COPY go.mod go.sum ./
-COPY . .
+COPY proto/ ./proto/
+COPY telemetry-collector/ ./telemetry-collector/
+WORKDIR /src/telemetry-collector
 
 ARG TARGETOS=linux
 ARG TARGETARCH=amd64
@@ -36,9 +33,6 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     -o /out/collector \
     ./cmd/collector
 
-# -----------------------------------------------------------------------------
-# Stage 3: minimal runtime
-# -----------------------------------------------------------------------------
 FROM alpine:3.20 AS runtime
 
 RUN apk add --no-cache ca-certificates tzdata \

@@ -1,59 +1,18 @@
-# Exclude unnecessary files from Docker build context to speed up builds
+# Monorepo Docker build context (build from repo root with -f <service>/Dockerfile)
 
-# Version control
 .git
 .gitignore
-.gitattributes
-
-# IDE & editors
-.vscode
-.idea
-*.swp
-*.swo
-*~
-.DS_Store
-*.iml
-.env.local
-
-# Build artifacts
-bin/
-dist/
-*.out
-*.o
-*.a
-*.so
-
-# Go specific
-vendor/
-.mod-cache/
-*.test
-
-# Dependencies
-node_modules/
-package-lock.json
-
-# Documentation
-docs/
-*.md
-!Dockerfile
-
-# CI/CD
-.github
-.gitlab-ci.yml
-.circleci
-
-# Kubernetes
-helm/
-k8s/
-
-# Docker
-docker-compose.yml
-.dockerignore
-
-# Other services (when building a single service)
-telemetry-db/
-telemetry-message-queue/
-telemetry-collector/
-telemetry-streamer/
-telemetry-api-gateway/
+**/.cache
+**/.gopath
+**/bin
+**/out
+**/coverage.out
+**/.env
+**/.env.*
+**/data
 telemetry-helm/
+scripts/
+*.md
+.DS_Store
+.idea
+.vscode

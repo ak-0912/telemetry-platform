@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/cisco-interview/telemetry-message-queue/internal/domain"
-	mqv1 "github.com/cisco-interview/telemetry-message-queue/proto/mq/v1"
+	mqv1 "github.com/cisco-interview/telemetry/proto/mq/v1"
 )
 
 // MemoryPartitionStore keeps an ordered message slice per partition in memory

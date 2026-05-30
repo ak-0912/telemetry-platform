@@ -25,7 +25,7 @@ Scalable service that reads GPU telemetry from CSV and reliably publishes teleme
 
 - Producer service: `cmd/telemetry-streamer`
   - reads CSV loop
-  - converts telemetry into protobuf `TelemetryMessage` (`api/telemetry.pb.go`)
+  - converts telemetry into protobuf `TelemetryMessage` (shared `proto/telemetry/v1`)
   - sends through **`google.golang.org/grpc`** using `mq.v1.MessageQueueServiceClient`
 - DI layer:
   - telemetry producer is composed with Uber Fx providers + lifecycle hooks
@@ -40,14 +40,13 @@ Scalable service that reads GPU telemetry from CSV and reliably publishes teleme
 
 ### Protobuf message schema
 
-- Schema file: `api/telemetry.proto`.
-- Message: `TelemetryMessage`.
+- Schema: [`proto/telemetry/v1/telemetry.proto`](../proto/telemetry/v1/telemetry.proto) — message `TelemetryMessage`.
 - Encoded fields include:
   - metric metadata (`metric_name`, `gpu_id`, `device`, `uuid`, `model_name`, `host_name`)
   - metric value (`double value`)
   - raw labels (`labels_raw`)
   - processing timestamp (`processed_at_unix_nano`)
-- Producer sends **`telemetry.v1.TelemetryMessage`** bytes as `mq.v1.PublishRequest.payload` using `api/mq/v1/message_queue.proto`.
+- Producer sends **`telemetry.v1.TelemetryMessage`** bytes as `mq.v1.PublishRequest.payload` via [`proto/mq/v1/message_queue.proto`](../proto/mq/v1/message_queue.proto).
 
 ### Backpressure handling
 
@@ -132,15 +131,16 @@ Set `export MQ_GROUP=telemetry-collector` separately if your tooling expects it 
 
 ## Message Schema
 
-Protocol Buffer schema is defined in `api/telemetry.proto`.
+Protocol Buffer schemas live in the shared monorepo module [`proto/`](../proto/):
 
-Regenerate Go types from the schema (requires network on first run to fetch `buf` and remote plugins):
+- [`proto/telemetry/v1/telemetry.proto`](../proto/telemetry/v1/telemetry.proto)
+- [`proto/mq/v1/message_queue.proto`](../proto/mq/v1/message_queue.proto)
+
+Regenerate Go types from repo root:
 
 ```bash
 make proto
 ```
-
-This writes `api/telemetry.pb.go` and `api/mq/v1/message_queue.pb.go` plus `api/mq/v1/message_queue_grpc.pb.go` using `buf.yaml` and `buf.gen.yaml`.
 
 ## Local verification
 
@@ -151,23 +151,26 @@ go build ./...
 
 ## Docker deployment
 
-Build and tag the image:
+Build from repo root:
 
 ```bash
-docker build -t telemetry-streamer:latest .
+docker build -f telemetry-streamer/Dockerfile -t telemetry-streamer:latest .
+# or: make docker-build
 ```
 
 ## Kubernetes deployment with Helm
 
-Chart location: `helm/`
+Use the **umbrella chart** at [`telemetry-helm/telemetry-platform`](../telemetry-helm/telemetry-platform) (streamer is a subchart).
 
-Install/upgrade:
+From repo root:
 
 ```bash
-helm upgrade --install telemetry-streamer ./helm \
-  --namespace telemetry --create-namespace \
-  --set image.repository=your-registry/telemetry-streamer \
-  --set image.tag=latest
+make helm-upgrade
+# or scale streamer replicas:
+helm upgrade telemetry-platform telemetry-helm/telemetry-platform -n telemetry \
+  -f telemetry-helm/telemetry-platform/values/dev.yaml \
+  --set global.db.password=telemetry \
+  --set telemetry-streamer.replicaCount=3
 ```
 
 Render manifests only (dry check):

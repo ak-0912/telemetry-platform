@@ -3,8 +3,6 @@ APP_NAME=collector
 BUILD_DIR ?= out
 BUILD_BIN = $(BUILD_DIR)/$(APP_NAME)
 CACHE_ENV=XDG_CACHE_HOME="$(CURDIR)/.cache" GOCACHE="$(CURDIR)/.cache/go-build" GOPATH="$(CURDIR)/.gopath" GOMODCACHE="$(CURDIR)/.gopath/pkg/mod"
-PROTO_CACHE_ENV=XDG_CACHE_HOME="/tmp/telemetry-cache" GOCACHE="/tmp/telemetry-go-build" GOPATH="/tmp/telemetry-gopath" GOMODCACHE="/tmp/telemetry-gopath/pkg/mod"
-BUF_CMD=github.com/bufbuild/buf/cmd/buf
 
 .PHONY: build vet lint check run stop test test-coverage proto
 
@@ -42,4 +40,4 @@ test-coverage:
 	}'
 
 proto:
-	$(PROTO_CACHE_ENV) go run $(BUF_CMD) generate --path api
+	@echo "Run from repo root: cd ../.. && make proto"

@@ -1,26 +1,24 @@
 # syntax=docker/dockerfile:1
+# Build from repo root: docker build -f telemetry-api-gateway/Dockerfile -t telemetry-api-gateway:latest .
 
-# --- Stage 1: compile ---
 ARG GO_VERSION=1.25
 FROM golang:${GO_VERSION}-bookworm AS build
 
-WORKDIR /src
+WORKDIR /src/telemetry-api-gateway
 
-COPY go.mod go.sum ./
+COPY telemetry-api-gateway/go.mod telemetry-api-gateway/go.sum ./
 RUN go mod download
 
-COPY . .
+COPY telemetry-api-gateway/ .
 
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api
 
-# --- Stage 2: minimal runtime image ---
 FROM gcr.io/distroless/static-debian12:nonroot AS runtime
 
 WORKDIR /
 
 COPY --from=build /out/api /api
 
-# Matches internal/platform/config default; override with -e HTTP_ADDR=... if needed.
 ENV HTTP_ADDR=0.0.0.0:8080
 
 EXPOSE 8080

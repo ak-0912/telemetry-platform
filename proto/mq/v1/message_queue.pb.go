@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        (unknown)
-// source: api/mq/v1/message_queue.proto
+// source: mq/v1/message_queue.proto
 
 package mqv1
 
@@ -32,7 +32,7 @@ type PublishRequest struct {
 
 func (x *PublishRequest) Reset() {
 	*x = PublishRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[0]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -44,7 +44,7 @@ func (x *PublishRequest) String() string {
 func (*PublishRequest) ProtoMessage() {}
 
 func (x *PublishRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[0]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57,7 +57,7 @@ func (x *PublishRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishRequest.ProtoReflect.Descriptor instead.
 func (*PublishRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{0}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *PublishRequest) GetTopic() string {
@@ -91,7 +91,7 @@ type PublishResponse struct {
 
 func (x *PublishResponse) Reset() {
 	*x = PublishResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[1]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -103,7 +103,7 @@ func (x *PublishResponse) String() string {
 func (*PublishResponse) ProtoMessage() {}
 
 func (x *PublishResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[1]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -116,7 +116,7 @@ func (x *PublishResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishResponse.ProtoReflect.Descriptor instead.
 func (*PublishResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{1}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *PublishResponse) GetPartition() int32 {
@@ -142,7 +142,7 @@ type PublishBatchReq struct {
 
 func (x *PublishBatchReq) Reset() {
 	*x = PublishBatchReq{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[2]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -154,7 +154,7 @@ func (x *PublishBatchReq) String() string {
 func (*PublishBatchReq) ProtoMessage() {}
 
 func (x *PublishBatchReq) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[2]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -167,7 +167,7 @@ func (x *PublishBatchReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishBatchReq.ProtoReflect.Descriptor instead.
 func (*PublishBatchReq) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{2}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *PublishBatchReq) GetMessages() []*PublishRequest {
@@ -186,7 +186,7 @@ type PublishBatchResp struct {
 
 func (x *PublishBatchResp) Reset() {
 	*x = PublishBatchResp{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[3]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -198,7 +198,7 @@ func (x *PublishBatchResp) String() string {
 func (*PublishBatchResp) ProtoMessage() {}
 
 func (x *PublishBatchResp) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[3]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -211,7 +211,7 @@ func (x *PublishBatchResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishBatchResp.ProtoReflect.Descriptor instead.
 func (*PublishBatchResp) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{3}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PublishBatchResp) GetResults() []*PublishResponse {
@@ -234,7 +234,7 @@ type FetchRequest struct {
 
 func (x *FetchRequest) Reset() {
 	*x = FetchRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[4]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -246,7 +246,7 @@ func (x *FetchRequest) String() string {
 func (*FetchRequest) ProtoMessage() {}
 
 func (x *FetchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[4]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -259,7 +259,7 @@ func (x *FetchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchRequest.ProtoReflect.Descriptor instead.
 func (*FetchRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{4}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *FetchRequest) GetGroup() string {
@@ -306,7 +306,7 @@ type FetchResponse struct {
 
 func (x *FetchResponse) Reset() {
 	*x = FetchResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[5]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -318,7 +318,7 @@ func (x *FetchResponse) String() string {
 func (*FetchResponse) ProtoMessage() {}
 
 func (x *FetchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[5]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -331,7 +331,7 @@ func (x *FetchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchResponse.ProtoReflect.Descriptor instead.
 func (*FetchResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{5}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *FetchResponse) GetMessages() []*Message {
@@ -354,7 +354,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[6]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -366,7 +366,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[6]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -379,7 +379,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{6}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Message) GetPartition() int32 {
@@ -429,7 +429,7 @@ type CommitRequest struct {
 
 func (x *CommitRequest) Reset() {
 	*x = CommitRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[7]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -441,7 +441,7 @@ func (x *CommitRequest) String() string {
 func (*CommitRequest) ProtoMessage() {}
 
 func (x *CommitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[7]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -454,7 +454,7 @@ func (x *CommitRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitRequest.ProtoReflect.Descriptor instead.
 func (*CommitRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{7}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CommitRequest) GetGroup() string {
@@ -494,7 +494,7 @@ type CommitResponse struct {
 
 func (x *CommitResponse) Reset() {
 	*x = CommitResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[8]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -506,7 +506,7 @@ func (x *CommitResponse) String() string {
 func (*CommitResponse) ProtoMessage() {}
 
 func (x *CommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[8]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -519,7 +519,7 @@ func (x *CommitResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitResponse.ProtoReflect.Descriptor instead.
 func (*CommitResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{8}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CommitResponse) GetOk() bool {
@@ -540,7 +540,7 @@ type JoinRequest struct {
 
 func (x *JoinRequest) Reset() {
 	*x = JoinRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[9]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -552,7 +552,7 @@ func (x *JoinRequest) String() string {
 func (*JoinRequest) ProtoMessage() {}
 
 func (x *JoinRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[9]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -565,7 +565,7 @@ func (x *JoinRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinRequest.ProtoReflect.Descriptor instead.
 func (*JoinRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{9}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *JoinRequest) GetGroup() string {
@@ -598,7 +598,7 @@ type JoinResponse struct {
 
 func (x *JoinResponse) Reset() {
 	*x = JoinResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[10]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -610,7 +610,7 @@ func (x *JoinResponse) String() string {
 func (*JoinResponse) ProtoMessage() {}
 
 func (x *JoinResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[10]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -623,7 +623,7 @@ func (x *JoinResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinResponse.ProtoReflect.Descriptor instead.
 func (*JoinResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{10}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *JoinResponse) GetGenerationId() string {
@@ -644,7 +644,7 @@ type HeartbeatRequest struct {
 
 func (x *HeartbeatRequest) Reset() {
 	*x = HeartbeatRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[11]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -656,7 +656,7 @@ func (x *HeartbeatRequest) String() string {
 func (*HeartbeatRequest) ProtoMessage() {}
 
 func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[11]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -669,7 +669,7 @@ func (x *HeartbeatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatRequest.ProtoReflect.Descriptor instead.
 func (*HeartbeatRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{11}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *HeartbeatRequest) GetGroup() string {
@@ -702,7 +702,7 @@ type HeartbeatResponse struct {
 
 func (x *HeartbeatResponse) Reset() {
 	*x = HeartbeatResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[12]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -714,7 +714,7 @@ func (x *HeartbeatResponse) String() string {
 func (*HeartbeatResponse) ProtoMessage() {}
 
 func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[12]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -727,7 +727,7 @@ func (x *HeartbeatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartbeatResponse.ProtoReflect.Descriptor instead.
 func (*HeartbeatResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{12}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *HeartbeatResponse) GetRebalanceNeeded() bool {
@@ -748,7 +748,7 @@ type AssignRequest struct {
 
 func (x *AssignRequest) Reset() {
 	*x = AssignRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[13]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -760,7 +760,7 @@ func (x *AssignRequest) String() string {
 func (*AssignRequest) ProtoMessage() {}
 
 func (x *AssignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[13]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -773,7 +773,7 @@ func (x *AssignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignRequest.ProtoReflect.Descriptor instead.
 func (*AssignRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{13}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AssignRequest) GetGroup() string {
@@ -806,7 +806,7 @@ type AssignResponse struct {
 
 func (x *AssignResponse) Reset() {
 	*x = AssignResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[14]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -818,7 +818,7 @@ func (x *AssignResponse) String() string {
 func (*AssignResponse) ProtoMessage() {}
 
 func (x *AssignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[14]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -831,7 +831,7 @@ func (x *AssignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignResponse.ProtoReflect.Descriptor instead.
 func (*AssignResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{14}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AssignResponse) GetAssignments() []*PartitionAssignment {
@@ -851,7 +851,7 @@ type PartitionAssignment struct {
 
 func (x *PartitionAssignment) Reset() {
 	*x = PartitionAssignment{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[15]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -863,7 +863,7 @@ func (x *PartitionAssignment) String() string {
 func (*PartitionAssignment) ProtoMessage() {}
 
 func (x *PartitionAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[15]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -876,7 +876,7 @@ func (x *PartitionAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartitionAssignment.ProtoReflect.Descriptor instead.
 func (*PartitionAssignment) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{15}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PartitionAssignment) GetPartition() int32 {
@@ -903,7 +903,7 @@ type LeaveRequest struct {
 
 func (x *LeaveRequest) Reset() {
 	*x = LeaveRequest{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[16]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -915,7 +915,7 @@ func (x *LeaveRequest) String() string {
 func (*LeaveRequest) ProtoMessage() {}
 
 func (x *LeaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[16]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -928,7 +928,7 @@ func (x *LeaveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveRequest.ProtoReflect.Descriptor instead.
 func (*LeaveRequest) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{16}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *LeaveRequest) GetGroup() string {
@@ -954,7 +954,7 @@ type LeaveResponse struct {
 
 func (x *LeaveResponse) Reset() {
 	*x = LeaveResponse{}
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[17]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -966,7 +966,7 @@ func (x *LeaveResponse) String() string {
 func (*LeaveResponse) ProtoMessage() {}
 
 func (x *LeaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_mq_v1_message_queue_proto_msgTypes[17]
+	mi := &file_mq_v1_message_queue_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -979,7 +979,7 @@ func (x *LeaveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveResponse.ProtoReflect.Descriptor instead.
 func (*LeaveResponse) Descriptor() ([]byte, []int) {
-	return file_api_mq_v1_message_queue_proto_rawDescGZIP(), []int{17}
+	return file_mq_v1_message_queue_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *LeaveResponse) GetOk() bool {
@@ -989,11 +989,11 @@ func (x *LeaveResponse) GetOk() bool {
 	return false
 }
 
-var File_api_mq_v1_message_queue_proto protoreflect.FileDescriptor
+var File_mq_v1_message_queue_proto protoreflect.FileDescriptor
 
-const file_api_mq_v1_message_queue_proto_rawDesc = "" +
+const file_mq_v1_message_queue_proto_rawDesc = "" +
 	"\n" +
-	"\x1dapi/mq/v1/message_queue.proto\x12\x05mq.v1\"R\n" +
+	"\x19mq/v1/message_queue.proto\x12\x05mq.v1\"R\n" +
 	"\x0ePublishRequest\x12\x14\n" +
 	"\x05topic\x18\x01 \x01(\tR\x05topic\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x18\n" +
@@ -1061,22 +1061,23 @@ const file_api_mq_v1_message_queue_proto_rawDesc = "" +
 	"\tHeartbeat\x12\x17.mq.v1.HeartbeatRequest\x1a\x18.mq.v1.HeartbeatResponse\x12<\n" +
 	"\rGetAssignment\x12\x14.mq.v1.AssignRequest\x1a\x15.mq.v1.AssignResponse\x127\n" +
 	"\n" +
-	"LeaveGroup\x12\x13.mq.v1.LeaveRequest\x1a\x14.mq.v1.LeaveResponseB#Z!telemetry-streamer/api/mq/v1;mqv1b\x06proto3"
+	"LeaveGroup\x12\x13.mq.v1.LeaveRequest\x1a\x14.mq.v1.LeaveResponseB\x8a\x01\n" +
+	"\tcom.mq.v1B\x11MessageQueueProtoP\x01Z5github.com/cisco-interview/telemetry/proto/mq/v1;mqv1\xa2\x02\x03MXX\xaa\x02\x05Mq.V1\xca\x02\x05Mq\\V1\xe2\x02\x11Mq\\V1\\GPBMetadata\xea\x02\x06Mq::V1b\x06proto3"
 
 var (
-	file_api_mq_v1_message_queue_proto_rawDescOnce sync.Once
-	file_api_mq_v1_message_queue_proto_rawDescData []byte
+	file_mq_v1_message_queue_proto_rawDescOnce sync.Once
+	file_mq_v1_message_queue_proto_rawDescData []byte
 )
 
-func file_api_mq_v1_message_queue_proto_rawDescGZIP() []byte {
-	file_api_mq_v1_message_queue_proto_rawDescOnce.Do(func() {
-		file_api_mq_v1_message_queue_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_api_mq_v1_message_queue_proto_rawDesc), len(file_api_mq_v1_message_queue_proto_rawDesc)))
+func file_mq_v1_message_queue_proto_rawDescGZIP() []byte {
+	file_mq_v1_message_queue_proto_rawDescOnce.Do(func() {
+		file_mq_v1_message_queue_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_mq_v1_message_queue_proto_rawDesc), len(file_mq_v1_message_queue_proto_rawDesc)))
 	})
-	return file_api_mq_v1_message_queue_proto_rawDescData
+	return file_mq_v1_message_queue_proto_rawDescData
 }
 
-var file_api_mq_v1_message_queue_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
-var file_api_mq_v1_message_queue_proto_goTypes = []any{
+var file_mq_v1_message_queue_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_mq_v1_message_queue_proto_goTypes = []any{
 	(*PublishRequest)(nil),      // 0: mq.v1.PublishRequest
 	(*PublishResponse)(nil),     // 1: mq.v1.PublishResponse
 	(*PublishBatchReq)(nil),     // 2: mq.v1.PublishBatchReq
@@ -1096,7 +1097,7 @@ var file_api_mq_v1_message_queue_proto_goTypes = []any{
 	(*LeaveRequest)(nil),        // 16: mq.v1.LeaveRequest
 	(*LeaveResponse)(nil),       // 17: mq.v1.LeaveResponse
 }
-var file_api_mq_v1_message_queue_proto_depIdxs = []int32{
+var file_mq_v1_message_queue_proto_depIdxs = []int32{
 	0,  // 0: mq.v1.PublishBatchReq.messages:type_name -> mq.v1.PublishRequest
 	1,  // 1: mq.v1.PublishBatchResp.results:type_name -> mq.v1.PublishResponse
 	6,  // 2: mq.v1.FetchResponse.messages:type_name -> mq.v1.Message
@@ -1124,26 +1125,26 @@ var file_api_mq_v1_message_queue_proto_depIdxs = []int32{
 	0,  // [0:4] is the sub-list for field type_name
 }
 
-func init() { file_api_mq_v1_message_queue_proto_init() }
-func file_api_mq_v1_message_queue_proto_init() {
-	if File_api_mq_v1_message_queue_proto != nil {
+func init() { file_mq_v1_message_queue_proto_init() }
+func file_mq_v1_message_queue_proto_init() {
+	if File_mq_v1_message_queue_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_mq_v1_message_queue_proto_rawDesc), len(file_api_mq_v1_message_queue_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mq_v1_message_queue_proto_rawDesc), len(file_mq_v1_message_queue_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_api_mq_v1_message_queue_proto_goTypes,
-		DependencyIndexes: file_api_mq_v1_message_queue_proto_depIdxs,
-		MessageInfos:      file_api_mq_v1_message_queue_proto_msgTypes,
+		GoTypes:           file_mq_v1_message_queue_proto_goTypes,
+		DependencyIndexes: file_mq_v1_message_queue_proto_depIdxs,
+		MessageInfos:      file_mq_v1_message_queue_proto_msgTypes,
 	}.Build()
-	File_api_mq_v1_message_queue_proto = out.File
-	file_api_mq_v1_message_queue_proto_goTypes = nil
-	file_api_mq_v1_message_queue_proto_depIdxs = nil
+	File_mq_v1_message_queue_proto = out.File
+	file_mq_v1_message_queue_proto_goTypes = nil
+	file_mq_v1_message_queue_proto_depIdxs = nil
 }

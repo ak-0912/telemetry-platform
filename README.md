@@ -104,24 +104,25 @@ graph TB
 
 ```
 telemetry/
-├── (root Makefile removed; use per-service Makefiles)
+├── Makefile                          # Root orchestration (build, test, deploy)
 ├── README.md                         # This file
-├── requirement.md                    # Project requirements
+├── MONOREPO.md                       # Developer guide
 │
-├── proto/                            # Shared Protocol Buffers
-│   ├── buf.yaml                      # Buf configuration
-│   ├── buf.gen.yaml                  # Code generation config
-│   ├── mq/v1/
-│   │   └── message_queue.proto      # Message Queue API contract
-│   └── telemetry/v1/
-│       └── telemetry.proto          # Telemetry message schema
+├── proto/                            # Shared protobuf (single source of truth)
+│   ├── buf.yaml
+│   ├── buf.gen.yaml
+│   ├── go.mod                        # github.com/cisco-interview/telemetry/proto
+│   ├── mq/v1/message_queue.proto
+│   └── telemetry/v1/telemetry.proto
 │
-├── pkg/                              # Shared Go packages
+├── go.work                           # Multi-module workspace
+│
+├── pkg/                              # Shared Go packages (adoption in progress)
 │   └── config/
 │       ├── common.go                 # Common config utilities
 │       └── logger.go                 # Shared logging interface
 │
-├── helm/                             # Helm Umbrella Chart
+├── telemetry-helm/                   # Kubernetes Helm charts
 │   └── telemetry-platform/
 │       ├── Chart.yaml
 │       ├── values.yaml               # Base values
@@ -239,8 +240,8 @@ telemetry/
 
 ### 3. **telemetry-streamer** (CSV Reader → MQ)
 - **Role**: Source: emits GPU telemetry from CSV
-- **Type**: Deployment (HPA enabled)
-- **Ports**: 9001 (service), 8080 (probes)
+- **Type**: StatefulSet (CSV sharding; max 10 replicas)
+- **Ports**: 9001 (probes)
 - **Tech**: Go, gRPC client
 - **Input**: Embedded CSV file or external PVC/ConfigMap
 - **Output**: Publishes to MQ topic
@@ -285,13 +286,14 @@ telemetry/
 
 ### Quick Setup
 
-This repository no longer uses a root `Makefile`. Build and test services from their individual directories instead.
+The repo includes a **root `Makefile`** for building/testing all Go services. Per-service `Makefile`s remain for day-to-day work in one directory.
 
 ```bash
-# Build an individual service
-cd telemetry-collector && make build
+make help     # list root targets
+make build    # compile all Go services
+make test     # run all unit tests
 
-# Verify your toolchain directly
+# Verify toolchain
 go version
 docker version
 ```
@@ -323,7 +325,14 @@ cd proto && buf generate
 
 ### Docker Images
 
-Build Docker images directly from each service directory. Use image names that match the Helm chart (`telemetry-helm/telemetry-platform/values.yaml`: `repository` + `tag`, default `latest`):
+Build all images from the repo root (tags match Helm defaults):
+
+```bash
+make docker-build
+# or: make docker-build IMAGE_TAG=v1.0.0
+```
+
+Or build one service manually (`telemetry-helm/telemetry-platform/values.yaml`: `repository` + `tag`, default `latest`):
 
 ```bash
 cd telemetry-collector && docker build -t telemetry-collector:latest .
@@ -368,27 +377,33 @@ kind create cluster --name telemetry
 make deploy
 # or: make docker-build kind-load helm-upgrade
 
-# 3. Verify pods are running
+# 3. Verify deployment (see QUICKSTART.md for full checklist)
+helm status telemetry-platform -n telemetry
 kubectl get pods -n telemetry
+kubectl rollout status deployment/telemetry-platform-telemetry-api-gateway -n telemetry
 
 # 4. Port-forward to access API
-kubectl port-forward svc/telemetry-api-gateway 8080:8080 -n telemetry
+kubectl port-forward svc/telemetry-platform-telemetry-api-gateway 8080:8080 -n telemetry
 
 # 5. Test API
-curl http://localhost:8080/health/ready
+curl -sv http://localhost:8080/health/ready   # expect HTTP 204
+curl http://localhost:8080/api/v1/gpus
+open http://localhost:8080/docs               # Swagger UI
 ```
 
 ### Staging Environment
 
 ```bash
 # Build and deploy to staging namespace
-helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry-staging -f telemetry-helm/values/staging.yaml --set telemetry-collector.image.tag=v1.0.0 --set telemetry-streamer.image.tag=v1.0.0 --set telemetry-api-gateway.image.tag=v1.0.0 --set telemetry-message-queue.image.tag=v1.0.0
+helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry-staging -f telemetry-helm/telemetry-platform/values/staging.yaml --set telemetry-collector.image.tag=v1.0.0 --set telemetry-streamer.image.tag=v1.0.0 --set telemetry-api-gateway.image.tag=v1.0.0 --set telemetry-message-queue.image.tag=v1.0.0
 
-# Verify
-kubectl get all -n telemetry-staging
+# Verify (same checklist as dev; swap namespace)
+helm status telemetry-platform -n telemetry-staging
+kubectl get pods -n telemetry-staging
+kubectl rollout status deployment -n telemetry-staging --all --timeout=5m
 
 # Upgrade platform
-helm upgrade telemetry-platform telemetry-helm/telemetry-platform -n telemetry-staging -f telemetry-helm/values/staging.yaml
+helm upgrade telemetry-platform telemetry-helm/telemetry-platform -n telemetry-staging -f telemetry-helm/telemetry-platform/values/staging.yaml
 ```
 
 ### Production Deployment
@@ -401,13 +416,13 @@ helm upgrade telemetry-platform telemetry-helm/telemetry-platform -n telemetry-s
 #   -n telemetry-prod
 
 # 2. Deploy with prod values
-helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry-prod -f telemetry-helm/values/prod.yaml --set telemetry-collector.image.repository=myregistry.azurecr.io/telemetry-collector --set telemetry-collector.image.tag=v1.0.0 --set telemetry-streamer.image.repository=myregistry.azurecr.io/telemetry-streamer --set telemetry-streamer.image.tag=v1.0.0 --set telemetry-api-gateway.image.repository=myregistry.azurecr.io/telemetry-api-gateway --set telemetry-api-gateway.image.tag=v1.0.0 --set telemetry-message-queue.image.repository=myregistry.azurecr.io/telemetry-message-queue --set telemetry-message-queue.image.tag=v1.0.0
+helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry-prod -f telemetry-helm/telemetry-platform/values/prod.yaml --set telemetry-collector.image.repository=myregistry.azurecr.io/telemetry-collector --set telemetry-collector.image.tag=v1.0.0 --set telemetry-streamer.image.repository=myregistry.azurecr.io/telemetry-streamer --set telemetry-streamer.image.tag=v1.0.0 --set telemetry-api-gateway.image.repository=myregistry.azurecr.io/telemetry-api-gateway --set telemetry-api-gateway.image.tag=v1.0.0 --set telemetry-message-queue.image.repository=myregistry.azurecr.io/telemetry-message-queue --set telemetry-message-queue.image.tag=v1.0.0
 
 # 3. Monitor rollout
 kubectl rollout status deployment -n telemetry-prod --all --timeout=10m
 
 # 4. Check logs
-kubectl logs -f deployment/telemetry-collector -n telemetry-prod
+kubectl logs -f deployment/telemetry-platform-telemetry-collector -n telemetry-prod
 ```
 
 ### Helm Chart Structure
@@ -419,7 +434,7 @@ dependencies:
   - name: telemetry-db              # PostgreSQL StatefulSet
   - name: telemetry-message-queue   # gRPC Broker Deployment
   - name: telemetry-collector       # Metrics consumer Deployment
-  - name: telemetry-streamer        # Metrics producer Deployment
+  - name: telemetry-streamer        # Metrics producer StatefulSet (CSV sharding)
   - name: telemetry-api-gateway     # REST API Deployment
 ```
 
@@ -437,11 +452,11 @@ dependencies:
 
 ### Deploying a Specific Version
 
-This repo no longer supports root Helm deployment via `make`. Use Helm directly.
+Use Helm directly or root `make helm-upgrade` with `--set` overrides:
 
 ```bash
 # Deploy with specific image tags
-helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry -f telemetry-helm/values/prod.yaml \
+helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry -f telemetry-helm/telemetry-platform/values/prod.yaml \
   --set telemetry-collector.image.repository=myregistry.io/telemetry-collector \
   --set telemetry-collector.image.tag=v1.2.3 \
   --set telemetry-streamer.image.repository=myregistry.io/telemetry-streamer \
@@ -453,8 +468,8 @@ helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n t
 
 # Or override directly
 helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform \
-  -n telemetry-prod \
-  -f helm/telemetry-platform/values/prod.yaml \
+  -n telemetry \
+  -f telemetry-helm/telemetry-platform/values/prod.yaml \
   --set telemetry-collector.image.tag=v1.2.3 \
   --set telemetry-streamer.image.tag=v1.2.3 \
   --set telemetry-api-gateway.image.tag=v1.2.3
@@ -463,53 +478,83 @@ helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform \
 ### Scaling Services
 
 ```bash
-# Scale streamer to 5 replicas
-kubectl scale deployment telemetry-streamer -n telemetry --replicas=5
+# Scale streamer (StatefulSet; CSV sharded across replicas)
+helm upgrade telemetry-platform telemetry-helm/telemetry-platform -n telemetry \
+  -f telemetry-helm/telemetry-platform/values/dev.yaml \
+  --set global.db.password=telemetry \
+  --set telemetry-streamer.replicaCount=5
 
-# Enable autoscaling (already configured in values for collector/streamer)
-# HPA will scale between minReplicas and maxReplicas based on CPU
+# Scale collector (Deployment)
+helm upgrade telemetry-platform telemetry-helm/telemetry-platform -n telemetry \
+  -f telemetry-helm/telemetry-platform/values/dev.yaml \
+  --set global.db.password=telemetry \
+  --set telemetry-collector.replicaCount=3
+
+# HPA (staging/prod values) scales collector between minReplicas and maxReplicas based on CPU
 ```
 
 ### Viewing Logs
 
 ```bash
 # Logs from all pods
-kubectl logs -n telemetry -f deployment/telemetry-collector
-kubectl logs -n telemetry -f deployment/telemetry-streamer
+kubectl logs -n telemetry -f deployment/telemetry-platform-telemetry-collector
+kubectl logs -n telemetry -f statefulset/telemetry-platform-telemetry-streamer
 
 # Follow API gateway
-kubectl logs -n telemetry -f deployment/telemetry-api-gateway
+kubectl logs -n telemetry -f deployment/telemetry-platform-telemetry-api-gateway
 
 # Check Message Queue
-kubectl logs -n telemetry -f deployment/telemetry-message-queue
+kubectl logs -n telemetry -f deployment/telemetry-platform-telemetry-message-queue
 ```
 
 ### Port Forwarding
 
 ```bash
 # Access API Gateway
-kubectl port-forward svc/telemetry-api-gateway 8080:8080 -n telemetry
+kubectl port-forward svc/telemetry-platform-telemetry-api-gateway 8080:8080 -n telemetry
 
 # Access Message Queue (gRPC)
 kubectl port-forward svc/telemetry-message-queue 50051:50051 -n telemetry
 
 # Access PostgreSQL
-kubectl port-forward svc/telemetry-db 5432:5432 -n telemetry
+kubectl port-forward svc/telemetry-platform-telemetry-db 5432:5432 -n telemetry
+```
+
+### Post-deployment verification
+
+See **[QUICKSTART.md — Verify deployment](QUICKSTART.md#verify-deployment)** for the full checklist. Summary:
+
+1. **Helm** — `helm status telemetry-platform -n <namespace>` shows `deployed`
+2. **Pods** — five workloads Running (`db`, `message-queue`, `api-gateway`, `collector`, `streamer`)
+3. **API** — `/health/ready` returns **204**; `/api/v1/gpus` returns GPU IDs
+4. **Pipeline** — streamer logs show `csv reader emitted`; collector logs show `queue message saved`
+5. **Docs** — Swagger UI at `/docs` (port-forward or Ingress host `telemetry.local`)
+
+In-cluster smoke test (no port-forward):
+
+```bash
+kubectl run curl-test --rm -i --restart=Never -n telemetry \
+  --image=curlimages/curl:8.5.0 -- \
+  curl -s -o /dev/null -w "ready: %{http_code}\n" \
+  http://telemetry-platform-telemetry-api-gateway:8080/health/ready
 ```
 
 ### Sample REST API Calls
 
+Requires port-forward to the API gateway (see above).
+
 ```bash
-# Health check
-curl -s http://localhost:8080/health/ready | jq
+# Health checks
+curl -sv http://localhost:8080/health/live    # expect HTTP 200
+curl -sv http://localhost:8080/health/ready   # expect HTTP 204
 
-# Get all metrics
-curl -s http://localhost:8080/metrics | jq
+# List GPUs with telemetry
+curl -s http://localhost:8080/api/v1/gpus | jq
 
-# Get specific metric
-curl -s http://localhost:8080/metrics/1 | jq
+# Query telemetry for a GPU (optional start_time / end_time query params)
+curl -s "http://localhost:8080/api/v1/gpus/0/telemetry" | jq
 
-# View OpenAPI documentation
+# OpenAPI / Swagger UI
 open http://localhost:8080/docs
 ```
 
@@ -558,18 +603,13 @@ When modifying `.proto` files:
 
 ```bash
 # 1. Edit proto/mq/v1/*.proto or proto/telemetry/v1/*.proto
-# 2. Regenerate Go code
-cd proto && buf generate
+# 2. Regenerate Go code (from repo root)
+make proto
 
-# 3. Generated files appear in pkg/generated/proto/
-# 4. Update service code to use new protos
-# 5. Test
-cd telemetry-collector && make test
-
-# 6. Rebuild and deploy
-cd telemetry-collector && make build
-cd telemetry-collector && docker build -t telemetry-collector:latest .
-helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n telemetry -f telemetry-helm/values/dev.yaml
+# 3. Generated .pb.go files appear alongside protos in proto/mq/v1 and proto/telemetry/v1
+# 4. Rebuild affected services
+make build
+make test
 ```
 
 ### Adding a New Service
@@ -577,9 +617,9 @@ helm upgrade --install telemetry-platform telemetry-helm/telemetry-platform -n t
 1. Create service directory: `telemetry-newservice/`
 2. Create Go module: `go mod init github.com/cisco-interview/telemetry-newservice`
 3. Create Dockerfile (multi-stage)
-4. Create Helm subchart in `helm/telemetry-platform/charts/telemetry-newservice/` (templates, values.yaml, Chart.yaml)
+4. Create Helm subchart in `telemetry-helm/telemetry-platform/charts/telemetry-newservice/` (templates, values.yaml, Chart.yaml)
 5. Add to umbrella `Chart.yaml` dependencies
-6. Update root `Makefile` to include new service in `SERVICES` variable
+6. Update root `Makefile` `GO_SERVICES` / `IMAGE_SERVICES` if the new component is a Go service or Docker image
 
 **Note**: Do NOT create individual `helm/` directories in service folders. All Kubernetes deployment configuration goes through the umbrella chart in `telemetry-helm/telemetry-platform/`.
 
@@ -664,7 +704,7 @@ This project was developed using Claude Haiku (AI Assistant) to accelerate key p
 - "Generate buf configuration for proto code generation"
 
 **AI Assistance:**
-- ✅ Generated comprehensive Makefile with 30+ targets
+- ✅ Generated root Makefile with build, test, Docker, and Helm orchestration targets
 - ✅ Created Docker build pipeline with multi-stage optimization
 - ✅ Generated Helm values for all environments
 - ✅ Created buf configuration for proto generation
@@ -786,11 +826,11 @@ kubectl describe pod <pod-name> -n telemetry
 kubectl get secret -n telemetry | grep db
 
 # Check DB pod logs
-kubectl logs -n telemetry statefulset/telemetry-db
+kubectl logs -n telemetry telemetry-platform-telemetry-db-0
 
 # Test connectivity
 kubectl run -it --rm debug --image=postgres:16-alpine --restart=Never -- \
-  psql -h telemetry-db.telemetry.svc.cluster.local -U telemetry telemetry
+  psql -h telemetry-platform-telemetry-db.telemetry.svc.cluster.local -U telemetry telemetry
 ```
 
 **Issue**: Message Queue unavailable
@@ -799,10 +839,10 @@ kubectl run -it --rm debug --image=postgres:16-alpine --restart=Never -- \
 kubectl get pods -n telemetry -l app=telemetry-message-queue
 
 # View MQ logs
-kubectl logs -n telemetry deployment/telemetry-message-queue
+kubectl logs -n telemetry deployment/telemetry-platform-telemetry-message-queue
 
 # Test gRPC connectivity
-grpcurl -plaintext telemetry-message-queue.telemetry.svc.cluster.local:50051 list
+grpcurl -plaintext telemetry-platform-telemetry-message-queue.telemetry.svc.cluster.local:50051 list
 ```
 
 ---

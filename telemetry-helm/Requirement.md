@@ -2,7 +2,7 @@ Generate a Helm v3 umbrella chart named telemtry-platform that deploys five serv
 -   telemetry-db(Postgress, statefulset, headless + clusterIP service, init SQL ConfigMap, Secret for credentials)
 - telemetry-message-queue(gRPC broker, Deployment, PVC for WAL service)
 - telemetry-collector( Deployment, service, HPA, initContainers wait for DB + MQ)
-- telemetry-streamer( Deployment, Service, ConfigMap mount for CSV, HPA, initContainer wait for MQ)
+- telemetry-streamer( StatefulSet, Service + headless Service, ConfigMap mount for CSV, CSV sharding, initContainer wait for MQ)
 - telemetry-api-gateway (Deployment, Service, Ingress rule, health endpoints, DB env)
 
 Requirements and constraint:Produce an umbrella Chart.yaml referencing each subchart in charts/.
